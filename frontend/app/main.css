@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #005bbf;
+  --primary-container: #1a73e8;
+  --surface: #f8f9fa;
+  --surface-low: #f3f4f5;
+  --surface-lowest: #ffffff;
+  --outline: #727785;
+}
+
+@layer base {
+  body {
+    @apply bg-[var(--surface)] font-['Inter'] text-[#191c1d] antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-['Manrope'] tracking-tight;
+  }
+}
+
+.signature-gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
+}

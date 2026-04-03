@@ -1,0 +1,18 @@
+## 🔍 Mevcut Kodun Analizi ve Tespit Edilen Hatalar
+
+Size sunulan orijinal projeyi incelediğimde, temiz kod prensiplerine ve güvenliğe aykırı şu temel problemleri tespit ettim:
+
+1. **Race Condition (Eşzamanlılık) Açığı:** Orijinal kodda aynı tarih ve saate iki kullanıcının aynı anda istek atmasını engelleyecek hiçbir mekanizma (veritabanı veya sunucu seviyesinde) yoktu. Bu durum çakışan randevulara yol açıyordu.
+2. **Sıfır Veri Doğrulaması (Validation):** `POST /api/appointments` rotasında kullanıcıdan gelen veriler (isim, saat, tarih) hiçbir kontrolden geçmeden doğrudan veritabanına yazılıyordu. Boş veya zararlı veriler sisteme eklenebilirdi.
+3. **Veritabanı Yönetimi (Anti-Pattern):** Her API isteğinde `getDb()` çağrılarak yeni bir veritabanı bağlantısı açılıp kapatılıyordu. Bu, yüksek trafikli durumlarda uygulamanın çökmesine neden olur.
+4. **Sabit (Hardcoded) Tarihler:** Uygun saatleri getiren algoritmada tarihler (`2024-02-28` vb.) koda elle yazılmıştı (hardcoded). Sistem dinamik değildi.
+5. **Callback Hell:** Modern `async/await` yapısı yerine iç içe geçmiş callback fonksiyonları kullanılmıştı, bu da kodun okunabilirliğini ve hata yönetimini (error handling) zorlaştırıyordu.
+
+## 🛠️ Çözüm Yaklaşımım ve Yapılan Geliştirmeler
+
+Yukarıdaki problemleri çözmek ve uygulamayı profesyonel bir standarda taşımak için şu adımları izledim:
+
+* **MongoDB & Mongoose Entegrasyonu:** SQLite kaldırılarak yerine MongoDB eklendi. Veritabanı bağlantı dizesi güvenlik amacıyla `.env` dosyasına taşındı.
+* **Compound Unique Index ile Race Condition Çözümü:** Mongoose şemasında `date` ve `time` alanları birlikte `unique` (benzersiz) olarak işaretlendi. Böylece kod seviyesinde gözden kaçabilecek eşzamanlı istekler, veritabanı motoru tarafından fiziksel olarak reddedildi (Error 11000).
+* **Veri Doğrulama ve Güvenlik:** API'ye gelen isteklerde boş veri gönderilmesi engellendi. Gelen veriler temizlendi (`trim`).
+* **Modern ve Temiz Kod:** Tüm API rotaları `async/await` ve `try/catch` blokları ile yeniden yazılarak uygulamanın olası hatalarda çökmesi (crash) engellendi.
